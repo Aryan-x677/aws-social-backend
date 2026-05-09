@@ -1,0 +1,66 @@
+type Follow @aws_cognito_user_pools {
+	userId: ID!
+	targetUserId: ID!
+	status: String!
+	createdAt: AWSDateTime
+}
+
+type Notification @aws_cognito_user_pools {
+	userId: ID!
+	id: ID!
+	type: String!
+	actorUserId: ID!
+	message: String!
+	createdAt: AWSDateTime!
+	read: Boolean!
+}
+
+type User @aws_cognito_user_pools {
+	userId: ID!
+	email: String!
+	username: String!
+	createdAt: AWSDateTime
+}
+
+type Mutation {
+	createUser(email: String!, username: String!): User
+		@aws_cognito_user_pools
+	requestFollow(targetUserId: ID!): Follow
+		@aws_cognito_user_pools
+	acceptFollow(userId: ID!, targetUserId: ID!): Follow
+		@aws_cognito_user_pools
+	createNotification(
+		userId: ID!,
+		id: ID!,
+		type: String!,
+		actorUserId: ID!,
+		message: String!,
+		createdAt: AWSDateTime!,
+		read: Boolean!
+	): Notification
+		@aws_cognito_user_pools
+}
+
+type Query {
+	getUser(userId: ID!): User
+		@aws_cognito_user_pools
+	getFollowers(userId: ID!): [Follow]
+		@aws_cognito_user_pools
+	getFollowings(userId: ID!): [Follow]
+		@aws_cognito_user_pools
+}
+
+type Subscription {
+	onFollowAccepted(userId: ID!): Follow
+		@aws_subscribe(mutations: ["acceptFollow"])
+@aws_cognito_user_pools
+	onNotification(userId: ID!): Notification
+		@aws_subscribe(mutations: ["createNotification"])
+@aws_cognito_user_pools
+}
+
+schema {
+	query: Query
+	mutation: Mutation
+	subscription: Subscription
+}

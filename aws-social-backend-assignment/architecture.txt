@@ -1,0 +1,19 @@
+Client
+   ↓
+AWS AppSync (GraphQL API)
+   ↓
+Lambda Resolvers
+   ↓
+DynamoDB
+
+Realtime Updates:
+AppSync Subscriptions
+
+Async Notification Flow:
+Mutation
+   ↓
+SQS Queue
+   ↓
+Notification Consumer Lambda
+   ↓
+Notifications Table
